@@ -222,7 +222,7 @@ class LoginView extends GetView<AuthController> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      'İşletmeniz kayıtlı değil mi?',
+                      'Hesabınız yok mu?',
                       style: TextStyle(color: AppColors.textSecondaryLight),
                     ),
                     TextButton(

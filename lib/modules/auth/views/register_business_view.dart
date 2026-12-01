@@ -18,7 +18,7 @@ class RegisterBusinessView extends GetView<AuthController> {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
-        title: const Text('İşletme Kaydı'),
+        title: const Text('Hesap Oluştur'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () async {
@@ -40,7 +40,7 @@ class RegisterBusinessView extends GetView<AuthController> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Text(
-                  'Yeni İşletme Oluşturun',
+                  'Ücretsiz Hesabınızı Oluşturun',
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -49,7 +49,7 @@ class RegisterBusinessView extends GetView<AuthController> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Bilgileri doldurarak SaaS işletme hesabınızı anında kullanmaya başlayın.',
+                  'Bilgilerinizi girerek gider, personel ve araç takibine hemen başlayın.',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondaryLight,
@@ -57,7 +57,7 @@ class RegisterBusinessView extends GetView<AuthController> {
                 ),
                 const SizedBox(height: 24),
 
-                // İşletme Bilgileri
+                // Çalışma Alanı Bilgileri
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20.0),
@@ -66,10 +66,10 @@ class RegisterBusinessView extends GetView<AuthController> {
                       children: [
                         const Row(
                           children: [
-                            Icon(Icons.store_mall_directory_rounded, color: AppColors.primary),
+                            Icon(Icons.folder_shared_outlined, color: AppColors.primary),
                             SizedBox(width: 8),
                             Text(
-                              'İşletme Bilgileri',
+                              'Çalışma Alanı Bilgileri',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -80,26 +80,18 @@ class RegisterBusinessView extends GetView<AuthController> {
                         const Divider(height: 24),
                         AppTextField(
                           controller: controller.businessNameController,
-                          label: 'İşletme / Firma Adı',
-                          hint: 'Örn: Star Cafe & Restoran',
-                          prefixIcon: const Icon(Icons.business_outlined),
-                          validator: (v) => Validators.requiredField(v, message: 'İşletme adı zorunludur'),
+                          label: 'Çalışma Alanı Adı',
+                          hint: 'Örn: Kafe Takip, Şahsi Giderlerim',
+                          prefixIcon: const Icon(Icons.work_outline_rounded),
+                          validator: (v) => Validators.requiredField(v, message: 'Çalışma alanı adı zorunludur'),
                         ),
                         const SizedBox(height: 16),
                         AppTextField(
                           controller: controller.sectorController,
-                          label: 'Faaliyet Sektörü',
+                          label: 'Kullanım Alanı / Sektör',
                           hint: 'Örn: Kafe, Dağıtım, Atölye, Market',
                           prefixIcon: const Icon(Icons.category_outlined),
-                          validator: (v) => Validators.requiredField(v, message: 'Sektör bilgisi zorunludur'),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: controller.taxNumberController,
-                          label: 'Vergi No / T.C. (İsteğe Bağlı)',
-                          hint: 'Vergi numaranız',
-                          keyboardType: TextInputType.number,
-                          prefixIcon: const Icon(Icons.badge_outlined),
+                          validator: (v) => Validators.requiredField(v, message: 'Bu alan zorunludur'),
                         ),
                       ],
                     ),
@@ -108,7 +100,7 @@ class RegisterBusinessView extends GetView<AuthController> {
 
                 const SizedBox(height: 16),
 
-                // Yönetici / Sahip Bilgileri
+                // Kullanıcı Bilgileri
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20.0),
@@ -120,7 +112,7 @@ class RegisterBusinessView extends GetView<AuthController> {
                             Icon(Icons.person_outline_rounded, color: AppColors.primary),
                             SizedBox(width: 8),
                             Text(
-                              'Yönetici Hesabı',
+                              'Kullanıcı Bilgileri',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -139,8 +131,8 @@ class RegisterBusinessView extends GetView<AuthController> {
                         const SizedBox(height: 16),
                         AppTextField(
                           controller: controller.registerEmailController,
-                          label: 'Yönetici E-posta',
-                          hint: 'ahmet@isletme.com',
+                          label: 'E-posta Adresi',
+                          hint: 'ahmet@ornek.com',
                           keyboardType: TextInputType.emailAddress,
                           prefixIcon: const Icon(Icons.email_outlined),
                           validator: Validators.email,
@@ -229,7 +221,7 @@ class RegisterBusinessView extends GetView<AuthController> {
                 const SizedBox(height: 20),
                 Obx(
                   () => AppButton(
-                    text: 'İşletmeyi Kaydet ve Başla',
+                    text: 'Hesabı Oluştur ve Başla',
                     isLoading: controller.isLoading.value,
                     onPressed: controller.registerBusiness,
                     icon: Icons.check_circle_outline_rounded,
