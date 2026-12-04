@@ -57,7 +57,7 @@ class LoginView extends GetView<AuthController> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'İşletmenizi tek ekrandan yönetin',
+                  'Gider, personel ve araç takibi tek ekranda',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondaryLight,

@@ -152,10 +152,18 @@ class AuthController extends GetxController {
         uid = credential.user!.uid;
       }
 
-      // 2. İşletmeyi oluştur (ve varsayılan şube + gider kategorilerini seed et)
+      // 2. Varsayılan çalışma alanını oluştur (ve varsayılan şube + gider kategorilerini seed et)
+      final ownerName = ownerFullNameController.text.trim();
+      final workspaceName = businessNameController.text.trim().isEmpty
+          ? (ownerName.isEmpty ? 'Hesabım' : ownerName)
+          : businessNameController.text.trim();
+      final sectorName = sectorController.text.trim().isEmpty
+          ? 'Genel'
+          : sectorController.text.trim();
+
       final business = await _businessRepository.createBusiness(
-        name: businessNameController.text.trim(),
-        sector: sectorController.text.trim(),
+        name: workspaceName,
+        sector: sectorName,
         taxNumber: taxNumberController.text.trim().isEmpty ? null : taxNumberController.text.trim(),
         ownerUid: uid,
       );

@@ -57,49 +57,6 @@ class RegisterBusinessView extends GetView<AuthController> {
                 ),
                 const SizedBox(height: 24),
 
-                // Çalışma Alanı Bilgileri
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.folder_shared_outlined, color: AppColors.primary),
-                            SizedBox(width: 8),
-                            Text(
-                              'Çalışma Alanı Bilgileri',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 24),
-                        AppTextField(
-                          controller: controller.businessNameController,
-                          label: 'Çalışma Alanı Adı',
-                          hint: 'Örn: Kafe Takip, Şahsi Giderlerim',
-                          prefixIcon: const Icon(Icons.work_outline_rounded),
-                          validator: (v) => Validators.requiredField(v, message: 'Çalışma alanı adı zorunludur'),
-                        ),
-                        const SizedBox(height: 16),
-                        AppTextField(
-                          controller: controller.sectorController,
-                          label: 'Kullanım Alanı / Sektör',
-                          hint: 'Örn: Kafe, Dağıtım, Atölye, Market',
-                          prefixIcon: const Icon(Icons.category_outlined),
-                          validator: (v) => Validators.requiredField(v, message: 'Bu alan zorunludur'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
                 // Kullanıcı Bilgileri
                 Card(
                   child: Padding(
