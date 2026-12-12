@@ -22,6 +22,9 @@ abstract class AppRoutes {
   static const expenseForm = '/expenses/form';
   static const expenseCategories = '/expenses/categories';
 
+  static const incomes = '/incomes';
+  static const incomeForm = '/incomes/form';
+
   static const reports = '/reports';
   static const settings = '/settings';
 }

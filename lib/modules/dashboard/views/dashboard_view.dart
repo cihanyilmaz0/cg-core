@@ -150,48 +150,60 @@ class DashboardView extends GetView<DashboardController> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Bu Ay Toplam Gider',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+      child: Obx(() {
+        final netCents = controller.monthlyNetProfitCents.value;
+        final incomeCents = controller.monthlyTotalIncomeCents.value;
+        final expenseCents = controller.monthlyTotalExpenseCents.value;
+        final margin = controller.monthlyProfitMarginPercent.value;
+        final status = controller.pnlStatusLabel.value;
+        final isProfit = netCents > 0;
+        final isLoss = netCents < 0;
+        final badgeColor = isProfit
+            ? const Color(0xFF10B981)
+            : (isLoss ? const Color(0xFFEF4444) : Colors.white.withValues(alpha: 0.22));
+        final netPrefix = isProfit ? '+' : '';
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Bu Ay Genel Durum (Net)',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.calendar_today_rounded, size: 12, color: Colors.white),
-                    SizedBox(width: 5),
-                    Text(
-                      'Bu Ay',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: badgeColor.withValues(alpha: isProfit || isLoss ? 0.28 : 0.16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isProfit || isLoss
+                          ? badgeColor.withValues(alpha: 0.8)
+                          : Colors.white24,
                     ),
-                  ],
+                  ),
+                  child: Text(
+                    incomeCents > 0
+                        ? '$status • %${margin.toStringAsFixed(1)}'
+                        : status,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Obx(
-            () => Text(
-              CurrencyFormatter.formatCents(controller.monthlyTotalExpenseCents.value),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '$netPrefix${CurrencyFormatter.formatCents(netCents)}',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 30,
@@ -199,14 +211,89 @@ class DashboardView extends GetView<DashboardController> {
                 letterSpacing: -0.5,
               ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Personel, araç ve genel işletme giderleri toplamı',
-            style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 12),
-          ),
-        ],
-      ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => controller.onQuickAction('view_incomes'),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(Icons.trending_up_rounded, size: 14, color: Color(0xFF6EE7B7)),
+                              SizedBox(width: 4),
+                              Text(
+                                'Toplam Gelir',
+                                style: TextStyle(color: Colors.white70, fontSize: 11),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            CurrencyFormatter.formatCents(incomeCents),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.trending_down_rounded, size: 14, color: Color(0xFFFCA5A5)),
+                            SizedBox(width: 4),
+                            Text(
+                              'Toplam Gider',
+                              style: TextStyle(color: Colors.white70, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          CurrencyFormatter.formatCents(expenseCents),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      }),
     );
   }
 
@@ -302,6 +389,12 @@ class DashboardView extends GetView<DashboardController> {
     // Tüm hızlı işlem butonları birebir eşit genişlik ve eşit yüksekliktedir
     final actions = [
       (
+        label: 'Gelir Ekle',
+        icon: Icons.trending_up_rounded,
+        color: const Color(0xFF059669),
+        key: 'add_income',
+      ),
+      (
         label: 'Gider Ekle',
         icon: Icons.receipt_long_rounded,
         color: AppColors.error,
@@ -318,12 +411,6 @@ class DashboardView extends GetView<DashboardController> {
         icon: Icons.local_gas_station_rounded,
         color: Colors.amber.shade800,
         key: 'add_fuel',
-      ),
-      (
-        label: 'Personel',
-        icon: Icons.person_add_alt_1_rounded,
-        color: AppColors.primary,
-        key: 'add_employee',
       ),
     ];
 

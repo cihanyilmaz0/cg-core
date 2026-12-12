@@ -252,6 +252,14 @@ class VehiclesListView extends GetView<VehiclesController> {
                         style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
                       ),
                     ),
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 19, color: AppColors.primary),
+                    tooltip: 'Düzenle',
+                    onPressed: () {
+                      controller.initFormForEdit(vehicle);
+                      Get.toNamed(AppRoutes.vehicleForm);
+                    },
+                  ),
                   const Icon(Icons.chevron_right_rounded, color: AppColors.textMutedLight),
                 ],
               ),

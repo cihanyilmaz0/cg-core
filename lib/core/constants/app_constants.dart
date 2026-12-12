@@ -19,6 +19,7 @@ class AppConstants {
   static const String subCollectionVehicleMaintenance = 'vehicleMaintenanceRecords';
   static const String subCollectionExpenseCategories = 'expenseCategories';
   static const String subCollectionExpenses = 'expenses';
+  static const String subCollectionIncomes = 'incomes';
   static const String subCollectionNotifications = 'notifications';
   static const String subCollectionReports = 'reports';
 

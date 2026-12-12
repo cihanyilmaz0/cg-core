@@ -28,9 +28,14 @@ class AuthRepository implements IAuthRepository {
   final FirebaseService _firebaseService = FirebaseService.to;
   bool _isGoogleSignInInitialized = false;
 
+  static const String _googleServerClientId =
+      '360039750173-0rq5taq1r782bv9chs9scj737mmqs9o2.apps.googleusercontent.com';
+
   Future<void> _ensureGoogleSignInInitialized() async {
     if (!_isGoogleSignInInitialized) {
-      await GoogleSignIn.instance.initialize();
+      await GoogleSignIn.instance.initialize(
+        serverClientId: _googleServerClientId,
+      );
       _isGoogleSignInInitialized = true;
     }
   }

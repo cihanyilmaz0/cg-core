@@ -206,8 +206,14 @@ class ExpensesListView extends GetView<ExpensesController> {
     final catIcon = category?.icon ?? Icons.receipt_long_rounded;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14.0),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () async {
+          await controller.initFormForEdit(expense);
+          Get.toNamed(AppRoutes.expenseForm);
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(14.0),
         child: Row(
           children: [
             Container(
@@ -296,6 +302,7 @@ class ExpensesListView extends GetView<ExpensesController> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

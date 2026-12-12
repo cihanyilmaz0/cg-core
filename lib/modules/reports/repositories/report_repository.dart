@@ -8,9 +8,11 @@ import '../../employees/models/employee_model.dart';
 import '../../employees/models/employee_transaction_model.dart';
 import '../../expenses/models/expense_category_model.dart';
 import '../../expenses/models/expense_model.dart';
+import '../../incomes/models/income_model.dart';
 import '../../vehicles/models/vehicle_maintenance_model.dart';
 import '../../vehicles/models/vehicle_model.dart';
 import '../models/report_summary_model.dart';
+import '../utils/pnl_calculator.dart';
 
 abstract class IReportRepository {
   Future<ReportSummaryModel> generateReport({required int year, required int month});
@@ -47,6 +49,11 @@ class ReportRepository implements IReportRepository {
       _tenantService.subCollection(AppConstants.subCollectionEmployees).get(),
       _tenantService.subCollection(AppConstants.subCollectionVehicles).get(),
       _tenantService.subCollection(AppConstants.subCollectionExpenseCategories).get(),
+      _tenantService
+          .subCollection(AppConstants.subCollectionIncomes)
+          .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(yearStart))
+          .where('date', isLessThanOrEqualTo: Timestamp.fromDate(yearEnd))
+          .get(),
     ]);
 
     final txList = results[0].docs
@@ -71,13 +78,24 @@ class ReportRepository implements IReportRepository {
     final categoryMap = {
       for (final d in results[5].docs) d.id: ExpenseCategoryModel.fromFirestore(d),
     };
+    final incomeList = results[6].docs
+        .map((d) => IncomeModel.fromFirestore(d))
+        .toList();
 
     // 1. Aylık trend (1-12 aylar arası, son 6 ayı göstereceğiz)
     final Map<int, int> monthlyPersonnel = {for (int m = 1; m <= 12; m++) m: 0};
     final Map<int, int> monthlyVehicle = {for (int m = 1; m <= 12; m++) m: 0};
     final Map<int, int> monthlyGeneral = {for (int m = 1; m <= 12; m++) m: 0};
+    final Map<int, int> monthlyIncome = {for (int m = 1; m <= 12; m++) m: 0};
 
     int yearlyTotal = 0;
+    int yearlyIncome = 0;
+
+    for (final inc in incomeList) {
+      final m = inc.date.month;
+      monthlyIncome[m] = (monthlyIncome[m] ?? 0) + inc.amountCents;
+      yearlyIncome += inc.amountCents;
+    }
 
     // Seçili ay kırılımları
     final Map<String, int> personnelTotals = {};
@@ -133,6 +151,7 @@ class ReportRepository implements IReportRepository {
           personnelCents: monthlyPersonnel[m] ?? 0,
           vehicleCents: monthlyVehicle[m] ?? 0,
           generalCents: monthlyGeneral[m] ?? 0,
+          incomeCents: monthlyIncome[m] ?? 0,
         ),
       );
     }
@@ -142,6 +161,15 @@ class ReportRepository implements IReportRepository {
     final mVehicle = monthlyVehicle[month] ?? 0;
     final mGeneral = monthlyGeneral[month] ?? 0;
     final mTotal = mPersonnel + mVehicle + mGeneral;
+    final mIncome = monthlyIncome[month] ?? 0;
+    final monthlyPnl = PnlCalculator.summarize(
+      totalIncomeCents: mIncome,
+      totalExpenseCents: mTotal,
+    );
+    final yearlyNetProfit = PnlCalculator.calculateNetProfitCents(
+      totalIncomeCents: yearlyIncome,
+      totalExpenseCents: yearlyTotal,
+    );
 
     // Kategori kırılımı (Genel kategoriler + Personel + Araç özetleri)
     final catBreakdown = <CategoryBreakdownItem>[];
@@ -203,6 +231,11 @@ class ReportRepository implements IReportRepository {
       month: month,
       monthlyTotalCents: mTotal,
       yearlyTotalCents: yearlyTotal,
+      monthlyIncomeCents: mIncome,
+      yearlyIncomeCents: yearlyIncome,
+      monthlyNetProfitCents: monthlyPnl.netProfitCents,
+      yearlyNetProfitCents: yearlyNetProfit,
+      profitMarginPercent: monthlyPnl.profitMarginPercent,
       monthlyPersonnelCents: mPersonnel,
       monthlyVehicleCents: mVehicle,
       monthlyGeneralCents: mGeneral,

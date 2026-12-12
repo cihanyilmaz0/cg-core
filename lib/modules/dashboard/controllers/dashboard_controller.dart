@@ -11,6 +11,8 @@ import '../../employees/controllers/employees_controller.dart';
 import '../../employees/models/employee_transaction_model.dart';
 import '../../employees/repositories/employee_repository.dart';
 import '../../expenses/controllers/expenses_controller.dart';
+import '../../incomes/controllers/incomes_controller.dart';
+import '../../reports/utils/pnl_calculator.dart';
 import '../../shell/controllers/main_shell_controller.dart';
 import '../../vehicles/controllers/vehicles_controller.dart';
 import '../../vehicles/models/vehicle_maintenance_model.dart';
@@ -25,7 +27,11 @@ class DashboardController extends GetxController {
   final RxBool isLoading = false.obs;
 
   // Finansal özet değerleri (Kuruş cinsinden)
+  final RxInt monthlyTotalIncomeCents = 0.obs;
   final RxInt monthlyTotalExpenseCents = 0.obs;
+  final RxInt monthlyNetProfitCents = 0.obs;
+  final RxDouble monthlyProfitMarginPercent = 0.0.obs;
+  final RxString pnlStatusLabel = 'Başabaş'.obs;
   final RxInt monthlyPersonnelCostCents = 0.obs;
   final RxInt monthlyVehicleExpenseCents = 0.obs;
   final RxInt monthlyGeneralExpenseCents = 0.obs;
@@ -108,6 +114,11 @@ class DashboardController extends GetxController {
             .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(monthStart))
             .where('date', isLessThanOrEqualTo: Timestamp.fromDate(monthEnd))
             .get(),
+        tenantService
+            .subCollection(AppConstants.subCollectionIncomes)
+            .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(monthStart))
+            .where('date', isLessThanOrEqualTo: Timestamp.fromDate(monthEnd))
+            .get(),
       ]);
 
       final recentList = <Map<String, dynamic>>[];
@@ -160,10 +171,27 @@ class DashboardController extends GetxController {
         });
       }
 
+      // Gelirler
+      int incomeTotal = 0;
+      for (final doc in results[3].docs) {
+        final data = doc.data();
+        incomeTotal += (data['amountCents'] as num?)?.toInt() ?? 0;
+      }
+
+      final totalExpense = personnelTotal + vehicleTotal + generalTotal;
+      final pnl = PnlCalculator.summarize(
+        totalIncomeCents: incomeTotal,
+        totalExpenseCents: totalExpense,
+      );
+
+      monthlyTotalIncomeCents.value = incomeTotal;
       monthlyPersonnelCostCents.value = personnelTotal;
       monthlyVehicleExpenseCents.value = vehicleTotal;
       monthlyGeneralExpenseCents.value = generalTotal;
-      monthlyTotalExpenseCents.value = personnelTotal + vehicleTotal + generalTotal;
+      monthlyTotalExpenseCents.value = totalExpense;
+      monthlyNetProfitCents.value = pnl.netProfitCents;
+      monthlyProfitMarginPercent.value = pnl.profitMarginPercent;
+      pnlStatusLabel.value = pnl.statusLabel;
 
       recentList.sort((a, b) => (b['date'] as DateTime).compareTo(a['date'] as DateTime));
       recentExpenses.assignAll(recentList.take(5).toList());
@@ -205,6 +233,15 @@ class DashboardController extends GetxController {
             'Yakıt gideri eklemek istediğiniz aracı listeden seçebilirsiniz.',
           );
         }
+        break;
+      case 'add_income':
+        if (Get.isRegistered<IncomesController>()) {
+          Get.find<IncomesController>().prepareNewIncome();
+        }
+        Get.toNamed(AppRoutes.incomeForm);
+        break;
+      case 'view_incomes':
+        Get.toNamed(AppRoutes.incomes);
         break;
       case 'add_expense':
         if (Get.isRegistered<ExpensesController>()) {

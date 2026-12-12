@@ -133,6 +133,16 @@ rules_version = '2';
 //    - generatedAt: timestamp (optional)
 //    - createdAt: timestamp (required, immutable)
 //
+// 14. businesses/{businessId}/incomes/{incomeId}
+//    - title: string (required, 1-150 chars)
+//    - category: string (required, 1-60 chars)
+//    - amountCents: int (required, >= 0)
+//    - paymentMethod: string (required, 1-40 chars)
+//    - description: string (optional, max 500 chars)
+//    - date: timestamp (required)
+//    - createdBy: string (optional, max 100 chars)
+//    - createdAt: timestamp (required, immutable)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -394,6 +404,22 @@ service cloud.firestore {
              data.createdAt is timestamp;
     }
 
+    function isValidIncome(data) {
+      return hasRequiredFields(['title', 'category', 'amountCents', 'paymentMethod', 'date', 'createdAt']) &&
+             hasOnlyAllowedFields([
+               'title', 'category', 'amountCents', 'paymentMethod',
+               'description', 'date', 'createdBy', 'createdAt'
+             ]) &&
+             validStringLength('title', 1, 150) &&
+             validStringLength('category', 1, 60) &&
+             data.amountCents is int && data.amountCents >= 0 &&
+             validStringLength('paymentMethod', 1, 40) &&
+             isValidOptionalString('description', 0, 500) &&
+             data.date is timestamp &&
+             isValidOptionalString('createdBy', 0, 100) &&
+             data.createdAt is timestamp;
+    }
+
     function isValidExpenseCategory(data) {
       return hasRequiredFields(['name', 'createdAt']) &&
              hasOnlyAllowedFields(['name', 'iconCode', 'colorHex', 'isDefault', 'createdAt']) &&
@@ -559,6 +585,16 @@ service cloud.firestore {
         allow create: if isTenantMember(businessId) && isValidExpense(request.resource.data);
         allow update: if isTenantOwner(businessId) && isValidExpense(request.resource.data) && areImmutableFieldsUnchanged(['createdAt']);
         allow delete: if isTenantOwner(businessId);
+      }
+
+      // -------------------------------------------------------------
+      // Subcollection: Incomes (Financial Records)
+      // -------------------------------------------------------------
+      match /incomes/{incomeId} {
+        allow read: if isTenantMember(businessId);
+        allow create: if isTenantMember(businessId) && isValidIncome(request.resource.data);
+        allow update: if isTenantMember(businessId) && isValidIncome(request.resource.data) && areImmutableFieldsUnchanged(['createdAt']);
+        allow delete: if isTenantMember(businessId);
       }
 
       // -------------------------------------------------------------

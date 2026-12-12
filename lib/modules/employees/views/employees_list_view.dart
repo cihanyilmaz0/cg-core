@@ -263,6 +263,14 @@ class EmployeesListView extends GetView<EmployeesController> {
                   ],
                 ),
               ),
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, size: 19, color: AppColors.primary),
+                tooltip: 'Düzenle',
+                onPressed: () {
+                  controller.initFormForEdit(employee);
+                  Get.toNamed(AppRoutes.employeeForm);
+                },
+              ),
               const Icon(Icons.chevron_right_rounded, color: AppColors.textMutedLight),
             ],
           ),

@@ -23,7 +23,11 @@ class ExpenseFormView extends GetView<ExpensesController> {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
-        title: const Text('Yeni İşletme Gideri'),
+        title: Text(
+          controller.editingExpense != null
+              ? 'Gideri Düzenle'
+              : 'Yeni İşletme Gideri',
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

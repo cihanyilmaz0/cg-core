@@ -7,6 +7,7 @@ class MonthlyTrendItem {
   final int personnelCents;
   final int vehicleCents;
   final int generalCents;
+  final int incomeCents;
 
   MonthlyTrendItem({
     required this.year,
@@ -15,9 +16,11 @@ class MonthlyTrendItem {
     required this.personnelCents,
     required this.vehicleCents,
     required this.generalCents,
+    this.incomeCents = 0,
   });
 
   int get totalCents => personnelCents + vehicleCents + generalCents;
+  int get netProfitCents => incomeCents - totalCents;
 }
 
 class CategoryBreakdownItem {
@@ -51,6 +54,11 @@ class ReportSummaryModel {
   final int month;
   final int monthlyTotalCents;
   final int yearlyTotalCents;
+  final int monthlyIncomeCents;
+  final int yearlyIncomeCents;
+  final int monthlyNetProfitCents;
+  final int yearlyNetProfitCents;
+  final double profitMarginPercent;
   final int monthlyPersonnelCents;
   final int monthlyVehicleCents;
   final int monthlyGeneralCents;
@@ -64,6 +72,11 @@ class ReportSummaryModel {
     required this.month,
     required this.monthlyTotalCents,
     required this.yearlyTotalCents,
+    this.monthlyIncomeCents = 0,
+    this.yearlyIncomeCents = 0,
+    this.monthlyNetProfitCents = 0,
+    this.yearlyNetProfitCents = 0,
+    this.profitMarginPercent = 0.0,
     required this.monthlyPersonnelCents,
     required this.monthlyVehicleCents,
     required this.monthlyGeneralCents,

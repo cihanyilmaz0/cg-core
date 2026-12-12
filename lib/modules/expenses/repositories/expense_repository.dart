@@ -12,6 +12,7 @@ abstract class IExpenseRepository {
 
   Future<List<ExpenseModel>> getExpenses({int? year, int? month});
   Future<ExpenseModel> createExpense(ExpenseModel expense);
+  Future<void> updateExpense(ExpenseModel expense);
   Future<void> deleteExpense(String expenseId);
 }
 
@@ -98,6 +99,11 @@ class ExpenseRepository implements IExpenseRepository {
     );
     await docRef.set(newExpense.toMap());
     return newExpense;
+  }
+
+  @override
+  Future<void> updateExpense(ExpenseModel expense) async {
+    await _expensesRef.doc(expense.id).update(expense.toMap());
   }
 
   @override

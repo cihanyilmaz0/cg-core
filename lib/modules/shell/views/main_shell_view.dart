@@ -4,6 +4,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../dashboard/views/dashboard_view.dart';
 import '../../employees/views/employees_list_view.dart';
 import '../../expenses/views/expenses_list_view.dart';
+import '../../incomes/views/incomes_list_view.dart';
 import '../../reports/views/reports_view.dart';
 import '../../vehicles/views/vehicles_list_view.dart';
 import '../controllers/main_shell_controller.dart';
@@ -17,6 +18,7 @@ class MainShellView extends GetView<MainShellController> {
       const DashboardView(),
       const EmployeesListView(),
       const VehiclesListView(),
+      const IncomesListView(),
       const ExpensesListView(),
       const ReportsView(),
     ];
@@ -48,6 +50,11 @@ class MainShellView extends GetView<MainShellController> {
               icon: Icon(Icons.directions_car_outlined),
               selectedIcon: Icon(Icons.directions_car_rounded, color: AppColors.primary),
               label: 'Araçlar',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.trending_up_outlined),
+              selectedIcon: Icon(Icons.trending_up_rounded, color: AppColors.primary),
+              label: 'Gelirler',
             ),
             NavigationDestination(
               icon: Icon(Icons.receipt_long_outlined),

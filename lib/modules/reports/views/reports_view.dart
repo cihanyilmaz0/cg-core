@@ -62,6 +62,10 @@ class ReportsView extends GetView<ReportsController> {
                 _buildExportButtons(),
                 const SizedBox(height: 16),
 
+                // Kâr / Zarar Genel Durum Kartı
+                _buildPnlOverviewCard(report),
+                const SizedBox(height: 12),
+
                 // Aylık & Yıllık Toplam Kartları
                 _buildTotalsRow(report),
                 const SizedBox(height: 20),
@@ -116,6 +120,96 @@ class ReportsView extends GetView<ReportsController> {
           ),
         );
       }),
+    );
+  }
+
+  Widget _buildPnlOverviewCard(ReportSummaryModel report) {
+    final net = report.monthlyNetProfitCents;
+    final isProfit = net > 0;
+    final isLoss = net < 0;
+    final accent = isProfit
+        ? const Color(0xFF059669)
+        : (isLoss ? AppColors.error : AppColors.textSecondaryLight);
+    final status = isProfit ? 'Kârda' : (isLoss ? 'Zararda' : 'Başabaş');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Aylık Kâr / Zarar Durumu',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimaryLight,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  report.monthlyIncomeCents > 0
+                      ? '$status (%${report.profitMarginPercent.toStringAsFixed(1)})'
+                      : status,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${isProfit ? '+' : ''}${CurrencyFormatter.formatCents(net)}',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: accent,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Gelir: ${CurrencyFormatter.formatCents(report.monthlyIncomeCents)}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF059669),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  'Yıllık Net: ${report.yearlyNetProfitCents > 0 ? '+' : ''}${CurrencyFormatter.formatCents(report.yearlyNetProfitCents)}',
+                  textAlign: TextAlign.end,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondaryLight,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

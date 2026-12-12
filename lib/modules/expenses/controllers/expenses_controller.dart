@@ -137,7 +137,10 @@ class ExpensesController extends GetxController {
     searchQuery.value = query;
   }
 
+  ExpenseModel? editingExpense;
+
   Future<void> initForm() async {
+    editingExpense = null;
     titleController.clear();
     amountController.clear();
     descriptionController.clear();
@@ -163,6 +166,19 @@ class ExpensesController extends GetxController {
         employees.assignAll(list.where((e) => e.isActive).toList());
       }).catchError((_) {});
     }
+  }
+
+  Future<void> initFormForEdit(ExpenseModel expense) async {
+    await initForm();
+    editingExpense = expense;
+    titleController.text = expense.title ?? '';
+    amountController.text =
+        CurrencyFormatter.formatCents(expense.amountCents, includeSymbol: false);
+    descriptionController.text = expense.description ?? '';
+    selectedPaymentMethod.value = expense.paymentMethod;
+    selectedDate.value = expense.date;
+    selectedCategory.value =
+        findCategory(expense.categoryId) ?? (categories.isNotEmpty ? categories.first : null);
   }
 
   Future<void> pickReceiptImage(ImageSource source) async {
@@ -237,9 +253,45 @@ class ExpensesController extends GetxController {
       isSaving.value = true;
       final cents = CurrencyFormatter.parseToCents(amountController.text);
 
-      String? receiptUrl;
+      String? receiptUrl = editingExpense?.receiptUrl;
       if (pickedReceiptFile.value != null) {
         receiptUrl = await _storageService.uploadReceiptImage(pickedReceiptFile.value!);
+      }
+
+      if (editingExpense != null) {
+        final updated = ExpenseModel(
+          id: editingExpense!.id,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          amountCents: cents,
+          title: titleController.text.trim().isEmpty ? cat.name : titleController.text.trim(),
+          description: descriptionController.text.trim().isEmpty
+              ? null
+              : descriptionController.text.trim(),
+          paymentMethod: selectedPaymentMethod.value,
+          branchId: editingExpense!.branchId,
+          relatedVehicleId: selectedVehicle.value?.id ?? editingExpense!.relatedVehicleId,
+          relatedEmployeeId: selectedEmployee.value?.id ?? editingExpense!.relatedEmployeeId,
+          date: selectedDate.value,
+          receiptUrl: receiptUrl,
+          createdBy: editingExpense!.createdBy ?? _authService.currentUserProfile.value?.uid,
+          createdAt: editingExpense!.createdAt,
+        );
+
+        await _expenseRepository.updateExpense(updated);
+        final idx = expenses.indexWhere((e) => e.id == updated.id);
+        if (idx != -1) {
+          expenses[idx] = updated;
+          expenses.sort((a, b) => b.date.compareTo(a.date));
+        }
+        editingExpense = null;
+
+        Get.back(result: true);
+        AppSnackbar.showSuccess(
+          'Gider Güncellendi',
+          '${updated.title} (${CurrencyFormatter.formatCents(cents)}) güncellendi.',
+        );
+        return true;
       }
 
       final expense = ExpenseModel(

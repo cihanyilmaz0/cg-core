@@ -12,6 +12,9 @@ import '../../modules/expenses/bindings/expenses_binding.dart';
 import '../../modules/expenses/views/expense_categories_view.dart';
 import '../../modules/expenses/views/expense_form_view.dart';
 import '../../modules/expenses/views/expenses_list_view.dart';
+import '../../modules/incomes/bindings/incomes_binding.dart';
+import '../../modules/incomes/views/income_form_view.dart';
+import '../../modules/incomes/views/incomes_list_view.dart';
 import '../../modules/reports/bindings/reports_binding.dart';
 import '../../modules/reports/views/reports_view.dart';
 import '../../modules/settings/bindings/settings_binding.dart';
@@ -101,6 +104,16 @@ class AppPages {
       name: AppRoutes.expenseCategories,
       page: () => const ExpenseCategoriesView(),
       binding: ExpensesBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.incomes,
+      page: () => const IncomesListView(),
+      binding: IncomesBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.incomeForm,
+      page: () => const IncomeFormView(),
+      binding: IncomesBinding(),
     ),
     GetPage(
       name: AppRoutes.reports,
