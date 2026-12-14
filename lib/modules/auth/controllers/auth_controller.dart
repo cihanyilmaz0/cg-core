@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../core/constants/app_enums.dart';
@@ -98,10 +99,33 @@ class AuthController extends GetxController {
       final userProfile = await _authRepository.getUserProfile(user.uid);
 
       if (userProfile == null || userProfile.businessId.isEmpty) {
-        // Yeni veya işletmesiz kullanıcı -> sosyal giriş bilgileriyle onboarding'e yönlendir
-        ownerFullNameController.text = user.displayName ?? '';
-        registerEmailController.text = user.email ?? '';
-        Get.offAllNamed(AppRoutes.registerBusiness);
+        if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
+          // iOS'ta kayıt formu göstermeden otomatik çalışma alanı ve profil oluştur
+          final displayName = (user.displayName ?? '').trim().isNotEmpty
+              ? user.displayName!.trim()
+              : 'Kullanıcı';
+          final business = await _businessRepository.createBusiness(
+            name: displayName,
+            sector: 'Genel',
+            ownerUid: user.uid,
+          );
+          final newProfile = UserModel(
+            uid: user.uid,
+            email: user.email ?? '',
+            fullName: displayName,
+            businessId: business.id,
+            role: UserRole.owner,
+            createdAt: DateTime.now(),
+          );
+          await _authRepository.createUserProfile(newProfile);
+          await _authService.refreshUserProfile();
+          Get.offAllNamed(AppRoutes.mainShell);
+        } else {
+          // Yeni veya işletmesiz kullanıcı -> sosyal giriş bilgileriyle onboarding'e yönlendir
+          ownerFullNameController.text = user.displayName ?? '';
+          registerEmailController.text = user.email ?? '';
+          Get.offAllNamed(AppRoutes.registerBusiness);
+        }
       } else {
         await _authService.refreshUserProfile();
         Get.offAllNamed(AppRoutes.mainShell);

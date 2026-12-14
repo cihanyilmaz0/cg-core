@@ -217,23 +217,25 @@ class LoginView extends GetView<AuthController> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text(
-                      'Hesabınız yok mu?',
-                      style: TextStyle(color: AppColors.textSecondaryLight),
-                    ),
-                    TextButton(
-                      onPressed: () => Get.toNamed(AppRoutes.registerBusiness),
-                      child: const Text(
-                        'Hemen Kayıt Ol',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) ...[
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Hesabınız yok mu?',
+                        style: TextStyle(color: AppColors.textSecondaryLight),
                       ),
-                    ),
-                  ],
-                ),
+                      TextButton(
+                        onPressed: () => Get.toNamed(AppRoutes.registerBusiness),
+                        child: const Text(
+                          'Hemen Kayıt Ol',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
